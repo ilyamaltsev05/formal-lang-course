@@ -24,5 +24,17 @@ jobs:
       - name: Sync dependencies
         run: rye sync
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate the Task 11 parser
+        run: |
+          rye run antlerinator-download --antlr-version 4.13.1 --lazy
+          java -jar "$HOME/.antlerinator/antlr-4.13.1-complete.jar" \
+            -Dlanguage=Python3 -Xexact-output-dir -o project/build project/query_grammar.g4
+
       - name: Run tests
         run: python scripts/run_tests.py
